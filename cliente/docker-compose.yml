@@ -1,0 +1,60 @@
+# ============================================================
+#  Gerenciador de Financas - instalacao no PC do cliente
+# ============================================================
+#  Este arquivo NAO tem "build:" de proposito: a imagem da API ja
+#  vem compilada em ./imagens. Nada aqui precisa de Java, Gradle
+#  nem de internet para compilar.
+#
+#  Portas fixas (nao troque sem me avisar):
+#    8080 -> API        (o index.html chama http://localhost:8080)
+#    5500 -> frontend   (o CORS so libera 5500)
+#  Ambas ficam presas em 127.0.0.1: so esta maquina acessa.
+# ============================================================
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: financas-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: financas
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - financas-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d financas"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    image: organizadorfinaceiro-app:latest
+    container_name: financas-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      # Perfil "docker": desliga o menu de console (ele exige teclado e,
+      # sem ele, o container morre e entra em loop de reinicio).
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/financas
+      SPRING_DATASOURCE_USERNAME: ${DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      SPRING_SECURITY_USER_NAME: ${API_USER}
+      SPRING_SECURITY_USER_PASSWORD: ${API_PASSWORD}
+
+  frontend:
+    image: nginx:alpine
+    container_name: financas-frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5500:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+
+volumes:
+  financas-db-data:

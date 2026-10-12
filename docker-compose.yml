@@ -7,6 +7,11 @@ services:
       POSTGRES_DB: financas
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
+    # Sem "ports" de propósito: a API acessa o banco pela rede interna do Docker, então ele não precisa
+    # ficar publicado na máquina. Isso evita conflito com um PostgreSQL já instalado na porta 5432.
+    # Para abrir o banco por fora (psql, DBeaver), use uma porta livre, por exemplo:
+    #   ports:
+    #     - "127.0.0.1:5433:5432"
     volumes:
       - financas-db-data:/var/lib/postgresql/data
     healthcheck:
@@ -19,19 +24,30 @@ services:
     build: .
     container_name: financas-app
     restart: unless-stopped
-    stdin_open: true
-    tty: true
     depends_on:
       db:
         condition: service_healthy
     ports:
-      - "8080:8080"
+      # Só esta máquina acessa a API.
+      - "127.0.0.1:8080:8080"
     environment:
+      # Perfil "docker": desliga o menu de console (ele precisa de teclado e não faz sentido num contêiner).
+      SPRING_PROFILES_ACTIVE: docker
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/financas
       SPRING_DATASOURCE_USERNAME: ${DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
       SPRING_SECURITY_USER_NAME: ${API_USER}
       SPRING_SECURITY_USER_PASSWORD: ${API_PASSWORD}
+
+  frontend:
+    image: nginx:alpine
+    container_name: financas-frontend
+    restart: unless-stopped
+    ports:
+      # Abra http://127.0.0.1:5500 no navegador.
+      - "127.0.0.1:5500:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
 
 volumes:
   financas-db-data:

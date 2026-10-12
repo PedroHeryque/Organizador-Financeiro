@@ -62,6 +62,12 @@ logs/
 *.tmp
 *.bak
 
+### Pacote de instalacao para o cliente ###
+# As imagens compiladas tem centenas de MB e nao devem entrar no Git.
+cliente/imagens/*.tar
+cliente/imagens/*.tar.gz
+cliente/.env
+
 ### Sistema operacional ###
 .DS_Store
 Thumbs.db

@@ -1,0 +1,148 @@
+============================================================
+ GERENCIADOR DE FINANCAS PESSOAIS - INSTALACAO
+============================================================
+
+Este pacote ja vem com o sistema COMPILADO. Nao precisa de Java,
+de Gradle nem de internet para compilar. Basta ter o Docker.
+
+------------------------------------------------------------
+ 1. REQUISITOS
+------------------------------------------------------------
+- Docker Desktop instalado e ABERTO (ícone da baleinha na
+  bandeja / barra de tarefas).
+
+  Windows: https://docs.docker.com/desktop/setup/windows-install/
+           (pede WSL2 e virtualização BIOS - é uma configuração
+            única, feita uma vez)
+
+- Linux/macOS: https://docs.docker.com/get-docker/
+
+Se o Docker estiver instalado mas fechado, nada funciona.
+
+------------------------------------------------------------
+ 2. INSTALAR
+------------------------------------------------------------
+Windows:
+    Dê dois cliques em  instalar.bat
+
+Linux / macOS:
+    Abra o terminal dentro desta pasta e rode:
+        chmod +x instalar.sh
+        ./instalar.sh
+
+O script vai:
+  a) avisar se faltar o Docker;
+  b) abrir o arquivo .env para voce trocar as senhas;
+  c) carregar as imagens ja compiladas;
+  d) subir os 3 containers;
+  e) confirmar que a API respondeu.
+
+IMPORTANTE sobre a senha:
+  Troque as senhas no arquivo .env ANTES da primeira subida.
+  Depois que o banco for criado pela primeira vez, trocar o .env
+  nao muda mais nada - o banco ja gravou a senha original.
+
+------------------------------------------------------------
+ 3. USAR
+------------------------------------------------------------
+Abra no navegador:
+
+        http://127.0.0.1:5500
+
+Usuario e senha: estao no arquivo .env (API_USER / API_PASSWORD).
+
+Se aparecer "Erro de conexão" na tela, confira duas coisas:
+  - o Docker esta aberto?   docker ps
+  - a porta 5500 esta livre?
+
+ATENCAO: abra exatamente como esta escrito acima, com
+127.0.0.1. Se digitar localhost:5500 ainda funciona (ja deixei
+liberado nos dois), mas nao use outro endereco.
+
+------------------------------------------------------------
+ 4. PORTAS USADAS
+------------------------------------------------------------
+    8080  -> API
+    5500  -> tela
+
+As duas ficam presas em 127.0.0.1: so esta maquina acessa.
+Nao ha nada exposto na internet nem na rede local.
+
+Se a porta ja estiver em uso por outro programa no PC,
+o sistema nao sobe. Me avise que eu troco as duas de uma vez
+(ex.: 8081 e 5501) - mas nao troque so uma, porque o CORS
+libera a combinacao certa.
+
+------------------------------------------------------------
+ 5. SE ALGO DER ERRADO
+------------------------------------------------------------
+
+ERRO MAIS COMUM: "mounts denied" ou "is not shared from the host"
+
+    O Docker Desktop so deixa montar arquivos de pastas autorizadas.
+    Se o pacote estiver numa pasta fora da lista, o instalador para
+    e mostra o caminho exato. Para liberar:
+
+        Windows/macOS: Docker Desktop > Settings > Resources
+                        > File Sharing  >  adicionar a pasta
+                        >  Apply & Restart
+
+    Depois rode o instalador de novo. O instalador ja faz essa
+    checagem sozinho antes de comecar.
+
+
+Dentro desta pasta, rode no terminal:
+
+    docker ps
+
+Esperado: financas-app, financas-db e financas-frontend
+todos "Up", com o tempo passando (Up 2 minutes, Up 5 minutes).
+
+Se financas-app aparecer "Restarting" ou "Up 5 seconds"
+voltando sempre para zero:
+
+    docker compose logs --tail=40 app
+
+Se a tela nao abrir mas o docker ps estiver tudo certo:
+
+    docker compose logs --tail=20 frontend
+
+Se nada funcionar, me mande a saida desses dois comandos.
+
+Para reiniciar tudo:
+
+    docker compose restart
+
+Para parar tudo:
+
+    docker compose down
+
+Para parar e APAGAR tambem os dados (cuidado!):
+
+    docker compose down -v
+
+------------------------------------------------------------
+ 6. BACKUP DOS DADOS
+------------------------------------------------------------
+Os dados ficam no volume "financas-db-data" e sobrevivem a
+"docker compose down". Eles so somem com "down -v".
+
+Para gerar um backup:
+
+    docker exec financas-db pg_dump -U postgres financas > backup.sql
+
+Para restaurar:
+
+    docker exec -i financas-db psql -U postgres financas < backup.sql
+
+------------------------------------------------------------
+ 7. O QUE ESTA DENTRO DA PASTA
+------------------------------------------------------------
+    docker-compose.yml    configuração dos 3 containers
+    .env                  seu usuario e senha (edite antes)
+    .env.example          modelo do .env
+    frontend/             a tela (index.html)
+    imagens/              as imagens ja compiladas
+    instalar.bat          instalador Windows
+    instalar.sh           instalador Linux/macOS
+    LEIA-ME.txt           este arquivo

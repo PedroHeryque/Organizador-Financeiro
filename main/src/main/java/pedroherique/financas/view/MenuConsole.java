@@ -10,7 +10,7 @@ import pedroherique.financas.model.*;
 import pedroherique.financas.repository.*;
 import pedroherique.financas.service.AnaliseFinanceiraService;
 import pedroherique.financas.service.ResultadoAnalise;
-
+import org.springframework.context.annotation.Profile;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -23,7 +23,7 @@ import java.util.Scanner;
 
 
 @Component
-@Profile("!test")
+@Profile("!docker")
 public class MenuConsole implements CommandLineRunner {
 
     private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");

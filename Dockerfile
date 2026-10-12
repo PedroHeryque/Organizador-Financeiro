@@ -17,7 +17,13 @@ RUN ./gradlew bootJar -x test --no-daemon
 FROM eclipse-temurin:26-jre-alpine
 WORKDIR /app
 
+# Usuario nao-root dentro do container
+RUN addgroup -S app && adduser -S app -G app && chown -R app:app /app
+
 COPY --from=build /app/build/libs/*.jar app.jar
+RUN chown app:app app.jar
+
+USER app
 
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]

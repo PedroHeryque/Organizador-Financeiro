@@ -30,7 +30,11 @@ import java.util.Scanner;
 
 
 @Component
-@Profile("!test")
+// "!test"  : fora dos testes (senao o menu bloqueia a suíte).
+// "!docker": fora do contêiner. Lá não existe teclado: o stdin fecha na hora,
+//            o catch de EOF dispara applicationContext.close() e a API morre
+//            em seguida (o container entra em loop de restart).
+@Profile("!test & !docker")
 public class MenuConsole implements CommandLineRunner {
 
     private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
