@@ -51,13 +51,8 @@ class AnaliseFinanceiraServiceTest {
     void setUp() {
         pessoa = new Pessoa(null, "Pessoa Teste", "Profissão Teste", "0000-0000", "teste@email.com", null);
 
-        // @Value não é processado fora do contexto do Spring em um teste unitário puro,
-        // então setamos manualmente o limite que normalmente viria do application.properties.
         ReflectionTestUtils.setField(service, "limiteComprometimentoRecomendado", new BigDecimal("30.0"));
 
-        // Por padrão, ninguém tem dívida nenhuma nesses testes — evita NullPointerException.
-        // "lenient" porque nem todo teste chega a consultar esse mock (ex.: o de renda zero
-        // lança a exceção antes disso, e o Mockito reclamaria de "stub não usado" sem o lenient).
         lenient().when(dividaRepository.findByPessoaId(any())).thenReturn(Collections.emptyList());
     }
 
@@ -71,7 +66,7 @@ class AnaliseFinanceiraServiceTest {
 
     @Test
     void deveConsiderarViavelQuandoComprometimentoFicaAbaixoDoLimite() {
-        // renda 5000, despesa 1000 (20%), nova parcela 200 -> projetado 24%
+
         when(rendaRepository.findByPessoaId(any())).thenReturn(List.of(renda(new BigDecimal("5000"))));
         when(despesaRepository.findByPessoaId(any())).thenReturn(List.of(despesa(new BigDecimal("1000"))));
 
@@ -87,7 +82,7 @@ class AnaliseFinanceiraServiceTest {
 
     @Test
     void deveConsiderarNaoViavelQuandoComprometimentoPassaDoLimite() {
-        // Exemplo da moto do guia: renda 3000, despesa 1800, parcela 400 -> projetado 73,33%
+
         when(rendaRepository.findByPessoaId(any())).thenReturn(List.of(renda(new BigDecimal("3000"))));
         when(despesaRepository.findByPessoaId(any())).thenReturn(List.of(despesa(new BigDecimal("1800"))));
 
@@ -114,7 +109,7 @@ class AnaliseFinanceiraServiceTest {
 
     @Test
     void deveConsiderarViavelQuandoComprometimentoEstaExatamenteNoLimite() {
-        // renda 1000, despesa 200 (20%), parcela 100 -> projetado exatamente 30.00%
+
         when(rendaRepository.findByPessoaId(any())).thenReturn(List.of(renda(new BigDecimal("1000"))));
         when(despesaRepository.findByPessoaId(any())).thenReturn(List.of(despesa(new BigDecimal("200"))));
 
@@ -125,5 +120,21 @@ class AnaliseFinanceiraServiceTest {
 
         assertEquals(new BigDecimal("30.00"), resultado.getComprometimentoProjeto());
         assertTrue(resultado.isViavel(), "No limite exato (30%) ainda deve ser considerado viável");
+    }
+
+    @Test
+    void deveReprovarQuandoPassaDoLimiteMesmoArredondandoPara30() {
+
+        when(rendaRepository.findByPessoaId(any())).thenReturn(List.of(renda(new BigDecimal("3000"))));
+        when(despesaRepository.findByPessoaId(any())).thenReturn(List.of(despesa(new BigDecimal("500.10"))));
+
+        ObjetivoFinanceiro objetivo = new ObjetivoFinanceiro(pessoa, "Objetivo estoura por centavos",
+                new BigDecimal("12000"), new BigDecimal("400"));
+
+        ResultadoAnalise resultado = service.avaliarObjetivo(pessoa, objetivo);
+
+        assertEquals(new BigDecimal("30.00"), resultado.getComprometimentoProjeto());
+        assertFalse(resultado.isViavel());
+        assertEquals(StatusObjetivo.REPROVADO, objetivo.getStatus());
     }
 }

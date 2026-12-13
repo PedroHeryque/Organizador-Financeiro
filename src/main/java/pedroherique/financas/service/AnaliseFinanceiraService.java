@@ -97,7 +97,9 @@ public class AnaliseFinanceiraService {
                 .multiply(BigDecimal.valueOf(100))
                 .setScale(ESCALA, RoundingMode.HALF_UP);
 
-        boolean viavel = comprometimentoProjetado.compareTo(limiteComprometimentoRecomendado) <= 0
+        BigDecimal tetoDespesa = rendaTotal.multiply(limiteComprometimentoRecomendado).movePointLeft(2);
+
+        boolean viavel = despesaComNovaParcela.compareTo(tetoDespesa) <= 0
                 && saldoDisponivel.compareTo(objetivo.getValorParcelaEstimada()) >= 0;
 
         String mensagem = viavel
