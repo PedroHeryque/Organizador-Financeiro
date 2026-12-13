@@ -34,6 +34,10 @@ public class DividaController {
     @PostMapping
     public ResponseEntity<DividaDTO> criar(@PathVariable Long pessoaId, @Valid @RequestBody DividaDTO dto) {
         Pessoa pessoa = buscarPessoa(pessoaId);
+        if (dto.getParcelasPagas() > dto.getQuantidadeParcelas()) {
+            throw new DadosInvalidosException("As parcelas pagas (" + dto.getParcelasPagas()
+                    + ") não podem ser maiores que a quantidade de parcelas (" + dto.getQuantidadeParcelas() + ").");
+        }
         Divida divida = new Divida(pessoa, dto.getDescricao(), dto.getValorTotal(), dto.getValorParcela(),
                 dto.getQuantidadeParcelas(), dto.getParcelasPagas(), dto.getTaxaJurosMensal());
         dividaRepository.save(divida);
