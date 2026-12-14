@@ -1,4 +1,4 @@
-package pedroherique.financas.dto;
+package pedroherique.financas.web.dto;
 
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;

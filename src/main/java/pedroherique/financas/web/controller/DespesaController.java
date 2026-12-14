@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import pedroherique.financas.exception.DadosInvalidosException;
+import pedroherique.financas.exception.ValidacaoNegocioException;
+import pedroherique.financas.model.CategoriaDespesa;
 import pedroherique.financas.model.Despesa;
 import pedroherique.financas.model.Pessoa;
 import pedroherique.financas.repository.DespesaRepository;
@@ -33,9 +35,13 @@ public class DespesaController {
 
     @PostMapping
     public ResponseEntity<DespesaDTO> criar(@PathVariable Long pessoaId, @Valid @RequestBody DespesaDTO dto) {
+        // Dívidas têm rota própria (parcelas restantes e juros). Aceitar aqui contaria a mesma dívida duas vezes.
+        if (dto.getCategoria() == CategoriaDespesa.DIVIDA) {
+            throw new ValidacaoNegocioException(
+                    "Dívidas devem ser cadastradas em /pessoas/" + pessoaId + "/dividas, e não como despesa.");
+        }
+
         Pessoa pessoa = buscarPessoa(pessoaId);
-        // Ajuste a ordem/tipos abaixo se o construtor da sua Despesa for diferente
-        // (lembre-se: no MenuConsole ficou Despesa(id, descricao, pessoa, valor, categoria, tipo, dataVencimento, paga))
         Despesa despesa = new Despesa(null, dto.getDescricao(), pessoa, dto.getValor(),
                 dto.getCategoria(), dto.getTipo(), dto.getDataVencimento(), dto.isPaga());
         despesaRepository.save(despesa);
@@ -53,7 +59,7 @@ public class DespesaController {
     public ResponseEntity<Void> excluir(@PathVariable Long pessoaId, @PathVariable Long id) {
         Despesa despesa = despesaRepository.findById(id)
                 .orElseThrow(() -> new DadosInvalidosException("Despesa não encontrada com o ID " + id));
-        // getId() no proxy lazy do Hibernate nao dispara carga, entao nao ha LazyInitializationException aqui.
+        //
         if (!pessoaId.equals(despesa.getPessoa().getId())) {
             throw new DadosInvalidosException("Despesa " + id + " não pertence à pessoa " + pessoaId);
         }
