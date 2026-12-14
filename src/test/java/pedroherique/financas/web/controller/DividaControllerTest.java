@@ -7,6 +7,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.ResponseEntity;
 import pedroherique.financas.exception.DadosInvalidosException;
+import pedroherique.financas.exception.ValidacaoNegocioException;
 import pedroherique.financas.model.Divida;
 import pedroherique.financas.model.Pessoa;
 import pedroherique.financas.repository.DividaRepository;
@@ -54,7 +55,7 @@ class DividaControllerTest {
 
         DividaDTO dto = dto(3, 5);
 
-        assertThrows(DadosInvalidosException.class, () -> controller.criar(1L, dto));
+        assertThrows(ValidacaoNegocioException.class, () -> controller.criar(1L, dto));
         verify(dividaRepository, never()).save(any());
     }
 
