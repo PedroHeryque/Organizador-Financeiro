@@ -304,7 +304,7 @@ public class MenuConsole implements CommandLineRunner {
     private TipoValor lerTipoValor() {
         System.out.println("Tipo de valor: 1 - Fixo | 2 - Variável");
         int opcao = lerNumeroInteiro("Escolha: ");
-        return opcao == 1 ? TipoValor.FIXO : TipoValor.VARIVAEL;
+        return opcao == 1 ? TipoValor.FIXO : TipoValor.VARIAVEL;
     }
 
     private CategoriaDespesa lerCategoriaDespesa() {
