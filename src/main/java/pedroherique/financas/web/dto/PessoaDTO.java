@@ -3,10 +3,9 @@ package pedroherique.financas.web.dto;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Past;
+import jakarta.validation.constraints.Pattern;
 
 import java.time.LocalDate;
-
-
 
 public class PessoaDTO {
 
@@ -17,6 +16,8 @@ public class PessoaDTO {
 
     private String profissao;
 
+    @Pattern(regexp = "^\\(?\\d{2}\\)?\\s?9?\\d{4}-?\\d{4}$",
+            message = "Telefone inválido. Use um formato como (88) 91234-5678")
     private String telefone;
 
     @Email(message = "E-mail inválido")
